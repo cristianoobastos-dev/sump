@@ -83,7 +83,6 @@
     <p class="subtitulo">Controle de saídas e tempos de viagem</p>
 
     <div class="card">
-        <!-- 📅 SELETOR DE DATA -->
         <div class="seletor-data">
             <label>📅 Selecionar Data</label>
             <input type="date" id="seletorData" onchange="mudarData()">
@@ -270,10 +269,10 @@
 
         function registrarSaida() {
             const agora = new Date();
-            const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '
-'2-digit', second: '2-digit' });
+            const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             
-            if (!dados[dataSelecionada].veiculos[veiculoSelecionado]) {
+            if (!dados
+cionada].veiculos[veiculoSelecionado]) {
                 dados[dataSelecionada].veiculos[veiculoSelecionado] = [];
             }
             
