@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Viagens Pátio - Sump</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #f0f4f8; padding: 16px; max-width: 480px; margin: 0 auto; }
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #2d3748; text-align: center; font-size: 20px; margin-bottom: 4px; }
+        .subtitulo { text-align: center; color: #718096; font-size: 13px; margin-bottom: 8px; }
+        .data-atual { text-align: center; color: #2b6cb0; font-size: 16px; font-weight: bold; margin-bottom: 20px; padding: 8px; background: #ebf8ff; border-radius: 8px; }
+        
+        .veiculos-selecao { display: flex; gap: 10px; margin-bottom: 16px; }
+        .btn-veiculo { flex: 1; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: center; }
+        .btn-veiculo.ativo { border-color: #2b6cb0; background: #ebf8ff; color: #2c5282; }
+        .placa-veiculo { font-size: 12px; font-weight: normal; color: #2d3748; margin-top: 4px; font-weight: bold; }
+        
+        .contador-principal { text-align: center; padding: 10px 0 20px; }
+        .numero-grande { font-size: 56px; font-weight: bold; color: #2b6cb0; line-height: 1; }
+        .legenda { color: #4a5568; margin-top: 6px; font-size: 15px; }
+        
+        .btn-saida { width: 100%; padding: 18px; border: none; border-radius: 10px; font-size: 20px; font-weight: bold; background: #2f855a; color: white; cursor: pointer; transition: 0.2s; margin-bottom: 16px; }
+        .btn-saida:active { background: #276749; transform: scale(0.97); }
+        .btn-ultima { background: #e2e8f0; color: #2d3748; border: none; border-radius: 8px; padding: 10px; font-size: 13px; width: 100%; margin-bottom: 16px; }
+        
+        .resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .item-resumo { background: #f7fafc; padding: 12px; border-radius: 8px; text-align: center; }
+        .valor-resumo { font-size: 22px; font-weight: bold; color: #2d3748; }
+        .texto-resumo { font-size: 12px; color: #718096; margin-top: 2px; }
+        
+        .linha-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        button.flex-btn { flex: 1; min-width: 110px; padding: 12px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 500; }
+        .btn-relatorio { background: #3182ce; color: white; }
+        .btn-rel-todos { background: #805ad5; color: white; }
+        .btn-historico-dias { background: #ed8936; color: white; }
+        .btn-novo-dia { background: #48bb78; color: white; }
+        
+        .historico-aba { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        .btn-hist { padding: 6px 12px; border: none; border-radius: 6px; background: #e2e8f0; font-size: 12px; cursor: pointer; }
+        .btn-hist.ativo { background: #2b6cb0; color: white; }
+        .item-hist { padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        .linha-principal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+        .tempo-diferenca { color: #2b6cb0; font-size: 12px; margin-top: 3px; }
+        .sem-registro { color: #a0aec0; font-style: italic; text-align: center; padding: 15px; }
+        
+        .dias-lista { max-height: 300px; overflow-y: auto; }
+        .item-dia { padding: 12px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+        .item-dia:hover { background: #f7fafc; }
+        .dia-selecionado { background: #ebf8ff; border-left: 4px solid #2b6cb0; }
+        
+        .relatorio-area { display: none; margin-top: 20px; padding: 16px; background: #f7fafc; border-radius: 10px; border: 2px dashed #cbd5e0; }
+        .relatorio-visivel { display: block; }
+        .relatorio-cabecalho { text-align: center; margin-bottom: 15px; }
+        .relatorio-cabecalho h2 { font-size: 18px; color: #1a202c; }
+        .relatorio-cabecalho p { font-size: 13px; color: #718096; }
+        .tabela-relatorio { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .tabela-relatorio th, .tabela-relatorio td { border: 1px solid #cbd5e0; padding: 8px; text-align: left; font-size: 13px; }
+        .tabela-relatorio th { background: #e2e8f0; }
+        .relatorio-total { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+        .btn-imprimir { background: #38a169; color: white; display: none; margin-top: 12px; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 100; }
+        .modal-aberto { display: flex; }
+        .modal-conteudo { background: white; padding: 24px; border-radius: 12px; max-width: 320px; width: 90%; }
+        .modal-botoes { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-btn { flex: 1; padding: 10px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+        .btn-cancelar { background: #e2e8f0; }
+        .btn-confirmar { background: #38a169; color: white; }
+        
+        @media print {
+            body { background: white; max-width: 100%; padding: 0; }
+            .card { box-shadow: none; margin: 0; padding: 10px; }
+            .veiculos-selecao, .btn-saida, .btn-ultima, .resumo, .linha-botoes, .historico-aba, .modal { display: none !important; }
+            .relatorio-area { display: block !important; border: none; background: white; width: 100%; }
+            .btn-imprimir { display: none !important; }
+            @page { size: A4; margin: 15mm; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🚛 Registro de Viagens Pátio - Sump</h1>
+    <p class="subtitulo">Controle de saídas e tempos de viagem</p>
+    <div class="data-atual" id="dataAtual"></div>
+
+    <div class="card">
+        <div class="veiculos-selecao">
+            <button class="btn-veiculo ativo" id="veic1" onclick="selecionarVeiculo(1)">
+                Veículo 1
+                <div class="placa-veiculo">CFS 9D48</div>
+            </button>
+            <button class="btn-veiculo" id="veic2" onclick="selecionarVeiculo(2)">
+                Veículo 2
+                <div class="placa-veiculo">JCL 7E22</div>
+            </button>
+        </div>
+
+        <div class="contador-principal">
+            <div class="numero-grande" id="contador">0</div>
+            <div class="legenda">Viagens hoje — <span id="veiculoAtual">Veículo 1 · CFS 9D48</span></div>
+        </div>
+
+        <button class="btn-saida" onclick="registrarSaida()">🚙 REGISTRAR SAÍDA DO PÁTIO</button>
+        <button class="btn-ultima" id="ultimaSaida">Nenhuma saída registrada ainda</button>
+
+        <div class="resumo">
+            <div class="item-resumo">
+                <div class="valor-resumo" id="tempoMedio">--:--</div>
+                <div class="texto-resumo">Tempo Médio</div>
+            </div>
+            <div class="item-resumo">
+                <div class="valor-resumo" id="totalGeral">0</div>
+                <div class="texto-resumo">Total Hoje</div>
+            </div>
+        </div>
+
+        <div class="linha-botoes">
+            <button class="flex-btn btn-relatorio" onclick="gerarRelatorio()">📄 Relatório do Dia</button>
+            <button class="flex-btn btn-rel-todos" onclick="gerarRelatorioGeral()">📑 Relatório Geral</button>
+        </div>
+        <div class="linha-botoes">
+            <button class="flex-btn btn-historico-dias" onclick="mostrarListaDias()">📅 Histórico de Dias</button>
+            <button class="flex-btn btn-novo-dia" onclick="abrirModalNovoDia()">☀️ Novo Dia</button>
+        </div>
+
+        <div class="historico-aba" id="abaHistorico">
+            <button class="btn-hist ativo" onclick="mostrarHistorico(1)" id="hist-aba1">Veículo 1</button>
+            <button class="btn-hist" onclick="mostrarHistorico(2)" id="hist-aba2">Veículo 2</button>
+            <button class="btn-hist" onclick="mostrarHistorico(0)" id="hist-aba0">Geral do Dia</button>
+        </div>
+        <div id="listaHistorico"></div>
+        <div id="listaDias" style="display: none;" class="dias-lista"></div>
+    </div>
+
+    <div class="relatorio-area" id="relatorioArea">
+        <div class="relatorio-cabecalho">
+            <h2 id="relTitulo">REGISTRO DE VIAGENS PÁTIO - SUMP</h2>
+            <p>Data: <span id="relData"></span></p>
+            <p>Veículo: <strong><span id="relVeiculo"></span></strong></p>
+        </div>
+        <table class="tabela-relatorio">
+            <thead>
+                <tr>
+                    <th>Nº</th>
+                    <th>Hora Saída</th>
+                    <th>Tempo desde última</th>
+                </tr>
+            </thead>
+            <tbody id="relCorpo"></tbody>
+        </table>
+        <div class="relatorio-total">
+            <p><strong>Total de viagens:</strong> <span id="relTotal">0</span></p>
+            <p><strong>Tempo médio entre viagens:</strong> <span id="relMedia">--:--</span></p>
+            <p><strong>Assinatura Responsável:</strong> _________________________</p>
+        </div>
+        <button class="btn-imprimir" id="btnImprimir" onclick="salvarPDF()">🖨️ Salvar / Imprimir PDF</button>
+    </div>
+
+    <div class="modal" id="modalNovoDia">
+        <div class="modal-conteudo">
+            <h3 style="margin-bottom: 12px;">☀️ Iniciar Novo Dia</h3>
+            <p style="font-size: 14px; color: #4a5568; margin-bottom: 8px;">Os lançamentos do dia atual ficarão salvos no histórico. Nada será apagado.</p>
+            <p style="font-size: 13px; color: #718096; margin-bottom: 8px;">Confirma o novo dia?</p>
+            <div class="modal-botoes">
+                <button class="modal-btn btn-cancelar" onclick="fecharModalNovoDia()">Cancelar</button>
+                <button class="modal-btn btn-confirmar" onclick="confirmarNovoDia()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VEICULOS = {
+            1: { nome: 'Veículo 1', placa: 'CFS 9D48' },
+            2: { nome: 'Veículo 2', placa: 'JCL 7E22' }
+        };
+
+        let veiculoSelecionado = 1;
+        let historicoVisivel = 1;
+        let diaAtual = '';
+        let dados = {};
+        let diaVisualizando = null;
+
+        function formatarData(data) {
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const mes = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+            return `${diasSemana[data.getDay()]}, ${data.getDate()} de ${mes[data.getMonth()]} de ${data.getFullYear()}`;
+        }
+
+        function pegarChaveData(data) {
+            return `${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}-${String(data.getDate()).padStart(2,'0')}`;
+        }
+
+        function formatarDiferenca(ms) {
+            if (!ms || ms < 0) return '—';
+            const h = Math.floor(ms / 3600000);
+            const m = Math.floor((ms % 3600000) / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function calcularDiferencaUltima(lista, index) {
+            if (index >= lista.length - 1) return '—';
+            const atual = new Date(lista[index].dataObj);
+            const proxima = new Date(lista[index + 1].dataObj);
+            return formatarDiferenca(atual - proxima);
+        }
+
+        function calcularTempoMedio(lista) {
+            if (lista.length < 2) return '--:--';
+            let soma = 0;
+            for (let i = 0; i < lista.length - 1; i++) {
+                const atual = new Date(lista[i].dataObj);
+                const proxima = new Date(lista[i + 1].dataObj);
+                soma += atual - proxima;
+            }
+            return formatarDiferenca(soma / (lista.length - 1));
+        }
+
+        function salvarDados() {
+            localStorage.setItem('sump_dados_completos', JSON.stringify(dados));
+            localStorage.setItem('sump_dia_atual', diaAtual);
+        }
+
+        function carregarDados() {
+            const hoje = new Date();
+            const chaveHoje = pegarChaveData(hoje);
+            
+            const dadosSalvos = localStorage.getItem('sump_dados_completos');
+            if (dadosSalvos) dados = JSON.parse(dadosSalvos);
+            
+            const diaSalvo = localStorage.getItem('sump_dia_atual');
+            if (diaSalvo && dados[diaSalvo]) {
+                diaAtual = diaSalvo;
+            } else {
+                diaAtual = chaveHoje;
+                if (!dados[diaAtual]) {
+                    dados[diaAtual] = {
+                        dataFormatada: formatarData(hoje),
+                        veiculos: { 1: [], 2: [] }
+                    };
+                }
+            }
+            
+            diaVisualizando = diaAtual;
+            document.getElementById('dataAtual').textContent = dados[diaAtual].dataFormatada;
+            atualizarTela();
+        }
+
+        function selecionarVeiculo(numero) {
+            veiculoSelecionado = numero;
+            document.getElementById('veic1').classList.toggle('ativo', numero === 1);
+            document.getElementById('veic2').classList.toggle('ativo', numero === 2);
+            document.getElementById('veiculoAtual').textContent = `${VEICULOS[numero].nome} · ${VEICULOS[numero].placa}`;
+            document.getElementById('relatorioArea').classList.remove('relatorio-visivel');
+            document.getElementById('listaHistorico').style.display = 'block';
+            document.getElementById('listaDias').style.display = 'none';
+            document.getElementById('abaHistorico').style.display = 'flex';
+            atualizarTela();
+        }
+
+        function registrarSaida() {
+            const agora = new Date();
+            const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            if (!dados[diaAtual].veiculos[veiculoSelecionado]) {
+                dados[diaAtual].veiculos[veiculoSelecionado] = [];
+            }
+            
+            dados[diaAtual].veiculos[veiculoSelecionado].unshift({
+                hora: hora,
+                dataObj: agora.toISOString()
+            });
+            
+            salvarDados();
+            dia
+            diaVisualizando = diaAtual;
+            document.getElementById('dataAtual').textContent = dados[diaAtual].dataFormatada;
+            document.getElementById('ultimaSaida').textContent = `Última saída: ${hora}`;
+            atualizarTela();
+        }
+
+        function abrirModalNovoDia() {
+            document.getElementById('modalNovoDia').classList.add('modal-aberto');
+        }
+
+        function fecharModalNovoDia() {
+            document.getElementById('modalNovoDia').classList.remove('modal-aberto');
+        }
+
+        function confirmarNovoDia() {
+            const hoje = new Date();
+            const chaveHoje = pegarChaveData(hoje);
+            
+            if (diaAtual !== chaveHoje) {
+                diaAtual = chaveHoje;
+                if (!dados[diaAtual]) {
+                    dados[diaAtual] = {
+                        dataFormatada: formatarData(hoje),
+                        veiculos: { 1: [], 2: [] }
+                    };
+                }
+                salvarDados();
+            }
+            
+            diaVisualizando = diaAtual;
+            document.getElementById('dataAtual').textContent = dados[diaAtual].dataFormatada;
+            document.getElementById('ultimaSaida').textContent = 'Nenhuma saída registrada ainda';
+            fecharModalNovoDia();
+            atualizarTela();
+        }
+
+        function mostrarListaDias() {
+            document.getElementById('listaHistorico').style.display = 'none';
+            document.getElementById('abaHistorico').style.display = 'none';
+            document.getElementById('listaDias').style.display = 'block';
+            document.getElementById('relatorioArea').classList.remove('relatorio-visivel');
+            
+            const lista = document.getElementById('listaDias');
+            lista.innerHTML = '';
+            
+            const chaves = Object.keys(dados).sort().reverse();
+            
+            if (chaves.length === 0) {
+                lista.innerHTML = '<div class="sem-registro">Nenhum dia registrado ainda</div>';
+                return;
+            }
+            
+            chaves.forEach(chave => {
+                const dia = dados[chave];
+                const total1 = dia.veiculos[1] ? dia.veiculos[1].length : 0;
+                const total2 = dia.veiculos[2] ? dia.veiculos[2].length : 0;
+                const div = document.createElement('div');
+                div.className = `item-dia ${chave === diaVisualizando ? 'dia-selecionado' : ''}`;
+                div.innerHTML = `
+                    <div><strong>${dia.dataFormatada}</strong></div>
+                    <div style="font-size: 13px; color: #718096;">Veículo 1: ${total1} viagens | Veículo 2: ${total2} viagens</div>
+                `;
+                div.onclick = () => selecionarDia(chave);
+                lista.appendChild(div);
+            });
+        }
+
+        function selecionarDia(chave) {
+            diaVisualizando = chave;
+            document.getElementById('dataAtual').textContent = dados[chave].dataFormatada;
+            document.getElementById('listaDias').style.display = 'none';
+            document.getElementById('listaHistorico').style.display = 'block';
+            document.getElementById('abaHistorico').style.display = 'flex';
+            mostrarHistorico(historicoVisivel);
+        }
+
+        function mostrarHistorico(opcao) {
+            historicoVisivel = opcao;
+            [0,1,2].forEach(n => document.getElementById(`hist-aba${n}`).classList.toggle('ativo', opcao === n));
+            document.getElementById('listaHistorico').style.display = 'block';
+            document.getElementById('listaDias').style.display = 'none';
+            atualizarTela();
+        }
+
+        function atualizarTela() {
+            const dia = dados[diaVisualizando];
+            if (!dia) return;
+            
+            const v1 = dia.veiculos[1] || [];
+            const v2 = dia.veiculos[2] || [];
+            
+            document.getElementById('contador').textContent = diaVisualizando === diaAtual ? 
+                (veiculoSelecionado === 1 ? v1.length : v2.length) : '-';
+            document.getElementById('totalGeral').textContent = v1.length + v2.length;
+            document.getElementById('tempoMedio').textContent = veiculoSelecionado === 1 ? 
+                calcularTempoMedio(v1) : calcularTempoMedio(v2);
+            
+            const lista = document.getElementById('listaHistorico');
+            
+            if (historicoVisivel === 0) {
+                const todos = [];
+                v1.forEach(v => todos.push({...v, veiculo: 1}));
+                v2.forEach(v => todos.push({...v, veiculo: 2}));
+                todos.sort((a,b) => new Date(b.dataObj) - new Date(a.dataObj));
+                
+                if (todos.length === 0) {
+                    lista.innerHTML = '<div class="sem-registro">Nenhuma viagem registrada</div>';
+                    return;
+                }
+                lista.innerHTML = todos.map(v => `
+                    <div class="item-hist">
+                        <div class="linha-principal">
+                            <strong>${VEICULOS[v.veiculo].nome}</strong>
+                            <span>${v.hora} · ${VEICULOS[v.veiculo].placa}</span>
+                        </div>
+                    </div>`).join('');
+            } else {
+                const listaV = historicoVisivel === 1 ? v1 : v2;
+                if (listaV.length === 0) {
+                    lista.innerHTML = '<div class="sem-registro">Nenhuma viagem registrada</div>';
+                    return;
+                }
+                lista.innerHTML = listaV.map((v, idx) => {
+                    const diff = calcularDiferencaUltima(listaV, idx);
+                    return `
+                    <div class="item-hist">
+                        <div class="linha-principal">
+                            <strong>Saída #${listaV.length - idx}</strong>
+                            <span>${v.hora}</span>
+                        </div>
+                        ${diff !== '—' ? `<div class="tempo-diferenca">⏱️ Tempo desde última: ${diff}</div>` : ''}
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function gerarRelatorio() {
+            const dia = dados[diaVisualizando];
+            if (!dia) return;
+            
+            document.getElementById('relatorioArea').classList.add('relatorio-visivel');
+            document.getElementById('relData').textContent = dia.dataFormatada;
+            document.getElementById('relVeiculo').textContent = `${VEICULOS[veiculoSelecionado].nome} — Placa: ${VEICULOS[veiculoSelecionado].placa}`;
+            
+            const corpo = document.getElementById('relCorpo');
+            corpo.innerHTML = '';
+            
+            const listaV = dia.veiculos[veiculoSelecionado] || [];
+            listaV.forEach((vItem, idx) => {
+                const numero = listaV.length - idx;
+                const diff = calcularDiferencaUltima(listaV, idx);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${numero}</td>
+                    <td>${vItem.hora}</td>
+                    <td>${diff}</td>
+                `;
+                corpo.appendChild(tr);
+            });
+            
+            document.getElementById('relTotal').textContent = listaV.length;
+            document.getElementById('relMedia').textContent = calcularTempoMedio(listaV);
+            document.getElementById('btnImprimir').style.display = 'block';
+        }
+
+        function gerarRelatorioGeral() {
+            const dia = dados[diaVisualizando];
+            if (!dia) return;
+            
+            document.getElementById('relatorioArea').classList.add('relatorio-visivel');
+            document.getElementById('relData').textContent = dia.dataFormatada;
+            document.getElementById('relVeiculo').textContent = 'TODOS OS VEÍCULOS — Relatório Geral';
+            
+            const corpo = document.getElementById('relCorpo');
+            corpo.innerHTML = '';
+            
+            const todos = [];
+            (dia.veiculos[1] || []).forEach(v => todos.push({...v, veiculo: 1}));
+            (dia.veiculos[2] || []).forEach(v => todos.push({...v, veiculo: 2}));
+            todos.sort((a,b) => new Date(a.dataObj) - new Date(b.dataObj));
+            
+            todos.forEach((vItem, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>${vItem.hora} — ${VEICULOS[vItem.veiculo].nome}</td>
+                    <td>${VEICULOS[vItem.veiculo].placa}</td>
+                `;
+                corpo.appendChild(tr);
+            });
+            
+            document.getElementById('relTotal').textContent = todos.length;
+            document.getElementById('relMedia').textContent = '—';
+            document.getElementById('btnImprimir').style.display = 'block';
+        }
+
+        function salvarPDF() {
+            window.print();
+        }
+
+        window.onload = carregarDados;
+    </script>
+</body>
+</html>
