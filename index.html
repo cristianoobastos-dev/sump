@@ -19,7 +19,7 @@
         
         .contador-principal { text-align: center; padding: 10px 0 20px; }
         .numero-grande { font-size: 56px; font-weight: bold; color: #2b6cb0; line-height: 1; }
-        .legenda { color: #4a5568; margin-top: 6px; font-size: 15px; }
+        .legenda { color: #4a5568; margin-top: 6px; font-size: 15px }
         
         .btn-saida { width: 100%; padding: 18px; border: none; border-radius: 10px; font-size: 20px; font-weight: bold; background: #2f855a; color: white; cursor: pointer; transition: 0.2s; margin-bottom: 16px; }
         .btn-saida:active { background: #276749; transform: scale(0.97); }
@@ -144,7 +144,7 @@
                 <tr>
                     <th>Nº</th>
                     <th>Hora Saída</th>
-                    <th>Tempo desde última</th>
+                    <th>Tempo desde última viagem</th>
                 </tr>
             </thead>
             <tbody id="relCorpo"></tbody>
@@ -273,7 +273,8 @@
             });
             
             salvarDados();
-            dia
+            diaVisualizando = diaAtual;
+            document.getElementById
             diaVisualizando = diaAtual;
             document.getElementById('dataAtual').textContent = dados[diaAtual].dataFormatada;
             document.getElementById('ultimaSaida').textContent = `Última saída: ${hora}`;
@@ -352,7 +353,7 @@
 
         function mostrarHistorico(opcao) {
             historicoVisivel = opcao;
-            [0,1,2].forEach(n => document.getElementById(`hist-aba${n}`).classList.toggle('ativo', opcao === n));
+            [0, 1, 2].forEach(n => document.getElementById(`hist-aba${n}`).classList.toggle('ativo', opcao === n));
             document.getElementById('listaHistorico').style.display = 'block';
             document.getElementById('listaDias').style.display = 'none';
             atualizarTela();
@@ -377,7 +378,7 @@
                 const todos = [];
                 v1.forEach(v => todos.push({...v, veiculo: 1}));
                 v2.forEach(v => todos.push({...v, veiculo: 2}));
-                todos.sort((a,b) => new Date(b.dataObj) - new Date(a.dataObj));
+                todos.sort((a, b) => new Date(b.dataObj) - new Date(a.dataObj));
                 
                 if (todos.length === 0) {
                     lista.innerHTML = '<div class="sem-registro">Nenhuma viagem registrada</div>';
@@ -422,6 +423,14 @@
             corpo.innerHTML = '';
             
             const listaV = dia.veiculos[veiculoSelecionado] || [];
+            
+            if (listaV.length === 0) {
+                corpo.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#718096;">Nenhuma viagem registrada neste dia</td></tr>';
+                document.getElementById('relTotal').textContent = '0';
+                document.getElementById('relMedia').textContent = '--:--';
+                return;
+            }
+            
             listaV.forEach((vItem, idx) => {
                 const numero = listaV.length - idx;
                 const diff = calcularDiferencaUltima(listaV, idx);
@@ -453,7 +462,13 @@
             const todos = [];
             (dia.veiculos[1] || []).forEach(v => todos.push({...v, veiculo: 1}));
             (dia.veiculos[2] || []).forEach(v => todos.push({...v, veiculo: 2}));
-            todos.sort((a,b) => new Date(a.dataObj) - new Date(b.dataObj));
+            todos.sort((a, b) => new Date(a.dataObj) - new Date(b.dataObj));
+            
+            if (todos.length === 0) {
+                corpo.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#718096;">Nenhuma viagem registrada neste dia</td></tr>';
+                document.getElementById('relTotal').textContent = '0';
+                return;
+            }
             
             todos.forEach((vItem, idx) => {
                 const tr = document.createElement('tr');
